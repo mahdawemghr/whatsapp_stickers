@@ -21,7 +21,7 @@ class AddPackException implements Exception {
 class WhatsAppService {
   const WhatsAppService();
 
-  static const _channel = MethodChannel('stikr/whatsapp');
+  static const _channel = MethodChannel('peely/whatsapp');
 
   Future<AddPackOutcome> addPack({
     required String id,

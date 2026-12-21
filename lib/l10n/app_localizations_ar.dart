@@ -10,7 +10,7 @@ class L10nAr extends L10n {
   L10nAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'ستيكر';
+  String get appTitle => 'بيلي';
 
   @override
   String get homeTitle => 'ملصقاتك';
@@ -177,23 +177,19 @@ class L10nAr extends L10n {
   String get sourcePhoto => 'صورة';
 
   @override
-  String get sourcePhotoDetail => 'ملصق ثابت من معرض الصور';
-
-  @override
-  String get sourceCamera => 'التقط صورة';
-
-  @override
-  String get sourceCameraDetail => 'ملصق ثابت من الكاميرا';
+  String get sourcePhotoDetail =>
+      'يصنع ملصقًا ثابتًا. اختر من المعرض أو الملفات أو أي تطبيق.';
 
   @override
   String get sourceVideo => 'فيديو';
 
   @override
-  String get sourceVideoDetail => 'ملصق متحرك، حتى 6 ثوانٍ';
+  String get sourceVideoDetail =>
+      'يصنع ملصقًا متحركًا حتى 6 ثوانٍ. اختر من المعرض أو الملفات أو أي تطبيق.';
 
   @override
   String get cantOpenGallery =>
-      'تعذّر فتح معرض الصور. تحقق من أذونات التطبيق في الإعدادات.';
+      'لا يوجد تطبيق على هذا الهاتف يفتح الصور أو الفيديوهات.';
 
   @override
   String get cantOpenCamera =>
@@ -279,7 +275,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get silentNote => 'ملصقات واتساب بلا صوت.';
+  String get silentNote =>
+      'الصوت يعمل هنا لتجد اللحظة المناسبة. ملصقات واتساب لا تشغّل الصوت، لذا سيكون الملصق صامتاً.';
 
   @override
   String get makeSticker => 'اصنع الملصق';
@@ -356,4 +353,104 @@ class L10nAr extends L10n {
 
   @override
   String get stickerUpdated => 'تم تحديث الملصق';
+
+  @override
+  String get cantOpenFiles => 'تعذّرت قراءة هذا الملف. جرّب ملفًا آخر.';
+
+  @override
+  String get notAPicture => 'هذا الملف ليس صورة.';
+
+  @override
+  String get toolTrim => 'قصّ';
+
+  @override
+  String get toolCrop => 'إطار';
+
+  @override
+  String get toolText => 'نص';
+
+  @override
+  String get toolBackground => 'الخلفية';
+
+  @override
+  String get trimHint =>
+      'اسحب الطرفين لاختيار اللحظة. انقر على الفيديو للتشغيل أو الإيقاف.';
+
+  @override
+  String get cropHint =>
+      'اسحب للتحريك، وقرّب بإصبعين للتكبير. انقر مرتين للملاءمة.';
+
+  @override
+  String get textEmptyHint => 'اكتب نصاً لإضافته إلى الملصق.';
+
+  @override
+  String get textHint =>
+      'اسحب النص لتحريكه. قرّب بإصبعين لتغيير الحجم والتدوير.';
+
+  @override
+  String get backgroundHint => 'اقطع الشخص أو الشيء، ثم نظّف الحواف.';
+
+  @override
+  String get cropRotate => 'تدوير';
+
+  @override
+  String get cropFlip => 'قلب';
+
+  @override
+  String get cropFit => 'ملاءمة';
+
+  @override
+  String get cropFill => 'ملء';
+
+  @override
+  String get cropZoom => 'تكبير';
+
+  @override
+  String get captionSize => 'الحجم';
+
+  @override
+  String get captionAngle => 'الميل';
+
+  @override
+  String get captionStraighten => 'تعديل الميل';
+
+  @override
+  String get captionClear => 'مسح النص';
+
+  @override
+  String get playSound => 'تشغيل الصوت';
+
+  @override
+  String get muteSound => 'كتم';
+
+  @override
+  String get takePhoto => 'التقاط صورة';
+
+  @override
+  String get recordVideo => 'تسجيل فيديو';
+
+  @override
+  String get choosePhotoWith => 'اختر صورة باستخدام';
+
+  @override
+  String get chooseVideoWith => 'اختر فيديو باستخدام';
+
+  @override
+  String get notAVideo => 'هذا الملف ليس فيديو.';
+
+  @override
+  String get discardTitle => 'تجاهل هذا الملصق؟';
+
+  @override
+  String get discardBody => 'لن يتم حفظ تعديلاتك.';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get keepEditing => 'متابعة التعديل';
+
+  @override
+  String get cantEditOldVideo =>
+      'صُنع هذا الملصق قبل إمكانية تعديل ملصقات الفيديو. اصنعه مجددًا من الفيديو لتتمكن من تعديله.';
 }

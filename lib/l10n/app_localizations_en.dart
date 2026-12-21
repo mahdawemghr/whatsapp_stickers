@@ -10,7 +10,7 @@ class L10nEn extends L10n {
   L10nEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Stikr';
+  String get appTitle => 'Peely';
 
   @override
   String get homeTitle => 'Your\nstickers';
@@ -171,27 +171,23 @@ class L10nEn extends L10n {
   String get sourcePhoto => 'Photo';
 
   @override
-  String get sourcePhotoDetail => 'Still sticker from your gallery';
-
-  @override
-  String get sourceCamera => 'Take a photo';
-
-  @override
-  String get sourceCameraDetail => 'Still sticker from the camera';
+  String get sourcePhotoDetail =>
+      'Makes a still sticker. Choose from your gallery, files or any app.';
 
   @override
   String get sourceVideo => 'Video';
 
   @override
-  String get sourceVideoDetail => 'Animated sticker, up to 6 seconds';
+  String get sourceVideoDetail =>
+      'Makes an animated sticker, up to 6 seconds. Choose from your gallery, files or any app.';
 
   @override
   String get cantOpenGallery =>
-      'Couldn\'t open your gallery. Check Stikr\'s permissions in Settings.';
+      'No app on this phone can open photos or videos.';
 
   @override
   String get cantOpenCamera =>
-      'Couldn\'t open the camera. Check Stikr\'s permissions in Settings.';
+      'Couldn\'t open the camera. Check Peely\'s permissions in Settings.';
 
   @override
   String problemPackFull(int max) {
@@ -275,7 +271,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get silentNote => 'WhatsApp stickers have no sound.';
+  String get silentNote =>
+      'The sound plays here so you can find the moment. WhatsApp stickers can\'t play sound, so the sticker will be silent.';
 
   @override
   String get makeSticker => 'Make sticker';
@@ -354,4 +351,102 @@ class L10nEn extends L10n {
 
   @override
   String get stickerUpdated => 'Sticker updated';
+
+  @override
+  String get cantOpenFiles => 'Couldn\'t read that file. Try another one.';
+
+  @override
+  String get notAPicture => 'That file isn\'t a photo.';
+
+  @override
+  String get toolTrim => 'Trim';
+
+  @override
+  String get toolCrop => 'Crop';
+
+  @override
+  String get toolText => 'Text';
+
+  @override
+  String get toolBackground => 'Background';
+
+  @override
+  String get trimHint =>
+      'Drag the ends to pick the moment. Tap the video to play or pause.';
+
+  @override
+  String get cropHint => 'Drag to move, pinch to zoom. Double-tap to fit.';
+
+  @override
+  String get textEmptyHint => 'Type some text to add it to the sticker.';
+
+  @override
+  String get textHint => 'Drag the text to move it. Pinch to resize and turn.';
+
+  @override
+  String get backgroundHint => 'Cut out the subject, then touch up the edges.';
+
+  @override
+  String get cropRotate => 'Rotate';
+
+  @override
+  String get cropFlip => 'Flip';
+
+  @override
+  String get cropFit => 'Fit';
+
+  @override
+  String get cropFill => 'Fill';
+
+  @override
+  String get cropZoom => 'Zoom';
+
+  @override
+  String get captionSize => 'Size';
+
+  @override
+  String get captionAngle => 'Turn';
+
+  @override
+  String get captionStraighten => 'Make straight';
+
+  @override
+  String get captionClear => 'Clear text';
+
+  @override
+  String get playSound => 'Play sound';
+
+  @override
+  String get muteSound => 'Mute';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get recordVideo => 'Record video';
+
+  @override
+  String get choosePhotoWith => 'Choose a photo with';
+
+  @override
+  String get chooseVideoWith => 'Choose a video with';
+
+  @override
+  String get notAVideo => 'That file isn\'t a video.';
+
+  @override
+  String get discardTitle => 'Discard this sticker?';
+
+  @override
+  String get discardBody => 'Your changes won\'t be saved.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get cantEditOldVideo =>
+      'This sticker was made before video stickers could be edited. Make it again from the video to edit it.';
 }

@@ -8,8 +8,8 @@ import 'l10n/app_localizations.dart';
 import 'ui/core/theme.dart';
 import 'ui/features/packs/packs_screen.dart';
 
-class StikrApp extends StatelessWidget {
-  const StikrApp({super.key, required this.dependencies});
+class PeelyApp extends StatelessWidget {
+  const PeelyApp({super.key, required this.dependencies});
 
   final Dependencies dependencies;
 

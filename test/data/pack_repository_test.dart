@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whatsapp_stickers/data/repositories/pack_repository.dart';
+import 'package:whatsapp_stickers/domain/models/sticker_edit.dart';
 import 'package:whatsapp_stickers/domain/models/sticker_pack.dart';
 
 void main() {
@@ -210,5 +211,47 @@ void main() {
     expect(repo.stickerFile(pack.id, first).existsSync(), isFalse);
     // The first sticker is the tray icon, so the tray follows the edit.
     expect(repo.trayFile(pack.id).readAsStringSync(), 'new');
+  });
+
+  test('keeps how a sticker was made, and drops it with the sticker', () async {
+    final pack = await repo.createPack('Clips');
+    final source = File('${scratch.path}/picked.mp4')..writeAsStringSync('mp4');
+    final sticker = await repo.addSticker(
+      pack.id,
+      await encoded(StickerKind.animated),
+      recipe: StickerRecipe(
+        video: true,
+        source: source.path,
+        framing: const Framing(scale: 1.5, turns: 1, flip: true),
+        caption: const Caption(text: 'hi', angle: 0.3),
+        start: const Duration(milliseconds: 1200),
+        length: const Duration(seconds: 3),
+      ),
+    );
+
+    final reloaded = PackRepository(root);
+    await reloaded.load();
+    final recipe = await reloaded.recipe(pack.id, sticker);
+    expect(recipe, isNotNull);
+    expect(recipe!.source, startsWith(reloaded.packDir(pack.id).path));
+    expect(File(recipe.source).readAsStringSync(), 'mp4');
+    expect(source.existsSync(), isFalse, reason: 'the pack owns it now');
+    expect(recipe.framing, const Framing(scale: 1.5, turns: 1, flip: true));
+    expect(recipe.caption, const Caption(text: 'hi', angle: 0.3));
+    expect(recipe.start, const Duration(milliseconds: 1200));
+    expect(recipe.length, const Duration(seconds: 3));
+    expect(recipe.framing.offset, Offset.zero);
+
+    await repo.deleteSticker(pack.id, sticker.id);
+    expect(repo.packDir(pack.id).listSync().whereType<File>(), isEmpty);
+  });
+
+  test('stickers made before recipes have none', () async {
+    final pack = await repo.createPack('Old');
+    final sticker = await repo.addSticker(
+      pack.id,
+      await encoded(StickerKind.still),
+    );
+    expect(await repo.recipe(pack.id, sticker), isNull);
   });
 }

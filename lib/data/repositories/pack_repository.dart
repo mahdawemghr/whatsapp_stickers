@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../domain/models/sticker_edit.dart';
 import '../../domain/models/sticker_pack.dart';
 
 /// A sticker the encoder has produced but no pack owns yet.
@@ -50,6 +51,69 @@ class PackRepository {
   /// A small still frame; cheaper than the WebP for lists.
   File thumbnailFile(String packId, Sticker sticker) =>
       File('${packDir(packId).path}/${sticker.thumbnailName}');
+
+  File _recipeFile(String packId, String stickerId) =>
+      File('${packDir(packId).path}/${stickerId}_recipe.json');
+
+  /// How [sticker] was made, so it can be opened in the editor again. Null
+  /// for stickers made before recipes were kept, or if its files are gone.
+  Future<StickerRecipe?> recipe(String packId, Sticker sticker) async {
+    final file = _recipeFile(packId, sticker.id);
+    try {
+      if (!await file.exists()) return null;
+      final json =
+          jsonDecode(await file.readAsString()) as Map<String, Object?>;
+      final recipe = StickerRecipe.fromJson(json, packDir(packId).path);
+      if (!await File(recipe.source).exists()) return null;
+      if (recipe.cutout case final cutout? when !await File(cutout).exists()) {
+        return null;
+      }
+      return recipe;
+    } on Object catch (error) {
+      debugPrint('Unreadable recipe for ${sticker.id}: $error');
+      return null;
+    }
+  }
+
+  /// Moves the recipe's files into the pack under [stickerId]'s name.
+  Future<void> _keepRecipe(
+    String packId,
+    String stickerId,
+    StickerRecipe recipe,
+  ) async {
+    final dir = packDir(packId).path;
+    String ext(String path) {
+      final name = path.split('/').last;
+      final dot = name.lastIndexOf('.');
+      return dot < 0 ? '' : name.substring(dot);
+    }
+
+    final source = '$dir/${stickerId}_source${ext(recipe.source)}';
+    await _move(File(recipe.source), source);
+    String? cutout;
+    if (recipe.cutout case final from?) {
+      cutout = '$dir/${stickerId}_cutout.png';
+      await _move(File(from), cutout);
+    }
+    final kept = recipe.withFiles(source: source, cutout: cutout);
+    await _recipeFile(
+      packId,
+      stickerId,
+    ).writeAsString(jsonEncode(kept.toJson()), flush: true);
+  }
+
+  /// Every file that belongs to [stickerId]: the WebP, thumbnail and recipe.
+  Future<void> _deleteStickerFiles(String packId, String stickerId) async {
+    final dir = packDir(packId);
+    if (!await dir.exists()) return;
+    await for (final entry in dir.list()) {
+      final name = entry.uri.pathSegments.last;
+      if (entry is File &&
+          (name == '$stickerId.webp' || name.startsWith('${stickerId}_'))) {
+        await entry.delete();
+      }
+    }
+  }
 
   File trayFile(String packId) =>
       File('${packDir(packId).path}/${StickerPack.trayFileName}');
@@ -109,6 +173,7 @@ class PackRepository {
     String packId,
     EncodedSticker encoded, {
     List<String> emojis = const [PackRules.defaultEmoji],
+    StickerRecipe? recipe,
   }) => _serial(() async {
     final pack = byId(packId);
     if (!pack.accepts(encoded.kind)) {
@@ -123,6 +188,7 @@ class PackRepository {
     try {
       await _move(encoded.webp, webp.path);
       await _move(encoded.thumbnail, thumb.path);
+      if (recipe != null) await _keepRecipeSafely(packId, sticker.id, recipe);
       await _update(
         pack.copyWith(
           stickers: [...pack.stickers, sticker],
@@ -130,9 +196,7 @@ class PackRepository {
         ),
       );
     } on Object {
-      for (final file in [webp, thumb]) {
-        if (await file.exists()) await file.delete();
-      }
+      await _deleteStickerFiles(packId, sticker.id);
       rethrow;
     }
     return sticker;
@@ -145,6 +209,7 @@ class PackRepository {
     String stickerId,
     EncodedSticker encoded, {
     required List<String> emojis,
+    StickerRecipe? recipe,
   }) => _serial(() async {
     final pack = byId(packId);
     final index = pack.stickers.indexWhere((s) => s.id == stickerId);
@@ -162,19 +227,15 @@ class PackRepository {
     try {
       await _move(encoded.webp, webp.path);
       await _move(encoded.thumbnail, thumb.path);
+      if (recipe != null) await _keepRecipeSafely(packId, sticker.id, recipe);
       await _update(
         pack.copyWith(stickers: [...pack.stickers]..[index] = sticker),
       );
     } on Object {
-      for (final file in [webp, thumb]) {
-        if (await file.exists()) await file.delete();
-      }
+      await _deleteStickerFiles(packId, sticker.id);
       rethrow;
     }
-    for (final name in [old.fileName, old.thumbnailName]) {
-      final file = File('$dir/$name');
-      if (await file.exists()) await file.delete();
-    }
+    await _deleteStickerFiles(packId, old.id);
     return sticker;
   });
 
@@ -186,11 +247,7 @@ class PackRepository {
         await _update(
           pack.copyWith(stickers: remaining, clearKind: remaining.isEmpty),
         );
-        final dir = packDir(packId).path;
-        for (final name in [sticker.fileName, sticker.thumbnailName]) {
-          final file = File('$dir/$name');
-          if (await file.exists()) await file.delete();
-        }
+        await _deleteStickerFiles(packId, sticker.id);
       });
 
   /// [to] is the index in the list after the sticker was removed.
@@ -252,6 +309,24 @@ class PackRepository {
     );
     await tmp.rename(_index.path);
     _packs.value = List.unmodifiable(packs);
+  }
+
+  /// A sticker without its recipe still works, so a failure here only means
+  /// it can't be edited later.
+  Future<void> _keepRecipeSafely(
+    String packId,
+    String stickerId,
+    StickerRecipe recipe,
+  ) async {
+    try {
+      await _keepRecipe(packId, stickerId, recipe);
+    } on Object catch (error) {
+      debugPrint('Could not keep recipe for $stickerId: $error');
+      for (final suffix in ['_recipe.json', '_cutout.png']) {
+        final file = File('${packDir(packId).path}/$stickerId$suffix');
+        if (await file.exists()) await file.delete();
+      }
+    }
   }
 
   Future<void> _move(File from, String to) async {

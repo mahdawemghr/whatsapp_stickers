@@ -100,7 +100,7 @@ abstract class L10n {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Stikr'**
+  /// **'Peely'**
   String get appTitle;
 
   /// No description provided for @homeTitle.
@@ -346,20 +346,8 @@ abstract class L10n {
   /// No description provided for @sourcePhotoDetail.
   ///
   /// In en, this message translates to:
-  /// **'Still sticker from your gallery'**
+  /// **'Makes a still sticker. Choose from your gallery, files or any app.'**
   String get sourcePhotoDetail;
-
-  /// No description provided for @sourceCamera.
-  ///
-  /// In en, this message translates to:
-  /// **'Take a photo'**
-  String get sourceCamera;
-
-  /// No description provided for @sourceCameraDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Still sticker from the camera'**
-  String get sourceCameraDetail;
 
   /// No description provided for @sourceVideo.
   ///
@@ -370,19 +358,19 @@ abstract class L10n {
   /// No description provided for @sourceVideoDetail.
   ///
   /// In en, this message translates to:
-  /// **'Animated sticker, up to 6 seconds'**
+  /// **'Makes an animated sticker, up to 6 seconds. Choose from your gallery, files or any app.'**
   String get sourceVideoDetail;
 
   /// No description provided for @cantOpenGallery.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open your gallery. Check Stikr\'s permissions in Settings.'**
+  /// **'No app on this phone can open photos or videos.'**
   String get cantOpenGallery;
 
   /// No description provided for @cantOpenCamera.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open the camera. Check Stikr\'s permissions in Settings.'**
+  /// **'Couldn\'t open the camera. Check Peely\'s permissions in Settings.'**
   String get cantOpenCamera;
 
   /// No description provided for @problemPackFull.
@@ -514,7 +502,7 @@ abstract class L10n {
   /// No description provided for @silentNote.
   ///
   /// In en, this message translates to:
-  /// **'WhatsApp stickers have no sound.'**
+  /// **'The sound plays here so you can find the moment. WhatsApp stickers can\'t play sound, so the sticker will be silent.'**
   String get silentNote;
 
   /// No description provided for @makeSticker.
@@ -660,6 +648,198 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Sticker updated'**
   String get stickerUpdated;
+
+  /// No description provided for @cantOpenFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read that file. Try another one.'**
+  String get cantOpenFiles;
+
+  /// No description provided for @notAPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a photo.'**
+  String get notAPicture;
+
+  /// No description provided for @toolTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get toolTrim;
+
+  /// No description provided for @toolCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get toolCrop;
+
+  /// No description provided for @toolText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get toolText;
+
+  /// No description provided for @toolBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get toolBackground;
+
+  /// No description provided for @trimHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the ends to pick the moment. Tap the video to play or pause.'**
+  String get trimHint;
+
+  /// No description provided for @cropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move, pinch to zoom. Double-tap to fit.'**
+  String get cropHint;
+
+  /// No description provided for @textEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type some text to add it to the sticker.'**
+  String get textEmptyHint;
+
+  /// No description provided for @textHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the text to move it. Pinch to resize and turn.'**
+  String get textHint;
+
+  /// No description provided for @backgroundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut out the subject, then touch up the edges.'**
+  String get backgroundHint;
+
+  /// No description provided for @cropRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get cropRotate;
+
+  /// No description provided for @cropFlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get cropFlip;
+
+  /// No description provided for @cropFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get cropFit;
+
+  /// No description provided for @cropFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get cropFill;
+
+  /// No description provided for @cropZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get cropZoom;
+
+  /// No description provided for @captionSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get captionSize;
+
+  /// No description provided for @captionAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get captionAngle;
+
+  /// No description provided for @captionStraighten.
+  ///
+  /// In en, this message translates to:
+  /// **'Make straight'**
+  String get captionStraighten;
+
+  /// No description provided for @captionClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear text'**
+  String get captionClear;
+
+  /// No description provided for @playSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play sound'**
+  String get playSound;
+
+  /// No description provided for @muteSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get muteSound;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @recordVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Record video'**
+  String get recordVideo;
+
+  /// No description provided for @choosePhotoWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo with'**
+  String get choosePhotoWith;
+
+  /// No description provided for @chooseVideoWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a video with'**
+  String get chooseVideoWith;
+
+  /// No description provided for @notAVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a video.'**
+  String get notAVideo;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this sticker?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes won\'t be saved.'**
+  String get discardBody;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @cantEditOldVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'This sticker was made before video stickers could be edited. Make it again from the video to edit it.'**
+  String get cantEditOldVideo;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

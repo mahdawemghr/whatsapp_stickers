@@ -1,4 +1,4 @@
-package com.mahdi.stikr
+package com.mahdi.peely
 
 import android.content.ContentProvider
 import android.content.ContentValues
@@ -32,7 +32,7 @@ class StickerContentProvider : ContentProvider() {
         private const val PACK_STICKERS = 3
         private const val STICKER_FILE = 4
 
-        private const val PUBLISHER = "Stikr"
+        private const val PUBLISHER = "Peely"
         private val SAFE_NAME = Regex("^[A-Za-z0-9_.-]+$")
 
         fun authority(context: Context) = "${context.packageName}.stickercontentprovider"

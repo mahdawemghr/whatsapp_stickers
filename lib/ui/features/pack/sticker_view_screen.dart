@@ -69,24 +69,33 @@ class _StickerViewScreenState extends State<StickerViewScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _edit(Sticker sticker, SheetColor sheet) async {
+  Future<void> _edit(Sticker sticker, SheetColor sheet, bool animated) async {
+    final l = L10n.of(context);
+    // Stickers made with this version reopen with their source and settings.
+    final recipe = await _vm.recipeFor(sticker);
+    if (!mounted) return;
+    if (recipe == null && animated) {
+      // Video stickers made before recipes were kept have no video left.
+      _show(l.cantEditOldVideo);
+      return;
+    }
     final edited = await Navigator.of(context).push<EditedSticker>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => StickerEditorScreen(
-          path: _vm.stickerFile(sticker).path,
-          isVideo: false,
+          path: recipe?.source ?? _vm.stickerFile(sticker).path,
+          isVideo: animated,
           encoder: _vm.encoder,
           remover: _vm.remover,
           sheet: sheet,
           initialEmojis: sticker.emojis,
-          // The sticker already has its border; a second one would double it.
+          // An old sticker already has its border; a second would double it.
           initialBorder: false,
+          recipe: recipe,
         ),
       ),
     );
     if (edited == null || !mounted) return;
-    final l = L10n.of(context);
     final failure = await _vm.addEdited(edited, replacing: sticker);
     if (!mounted) return;
     if (failure != null) {
@@ -232,12 +241,13 @@ class _StickerViewScreenState extends State<StickerViewScreen> {
                   padding: const EdgeInsets.symmetric(vertical: Space.s),
                   child: Row(
                     children: [
-                      if (!animated)
-                        _Action(
-                          icon: LucideIcons.pencil,
-                          label: l.editSticker,
-                          onTap: busy ? null : () => _edit(current, sheet),
-                        ),
+                      _Action(
+                        icon: LucideIcons.pencil,
+                        label: l.editSticker,
+                        onTap: busy
+                            ? null
+                            : () => _edit(current, sheet, animated),
+                      ),
                       _Action(
                         icon: LucideIcons.smilePlus,
                         label: l.emojiTitle,

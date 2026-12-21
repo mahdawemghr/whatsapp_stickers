@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../data/services/media_picker.dart';
 import '../../../dependencies.dart';
 import '../../../domain/models/failure.dart';
 import '../../../domain/models/sticker_edit.dart';
@@ -35,7 +36,7 @@ class _PackScreenState extends State<PackScreen> {
     dependencies: widget.dependencies,
     packId: widget.packId,
   );
-  final _picker = ImagePicker();
+  final _media = MediaPicker();
 
   /// Stickers already on screen when it opened; only newer ones pop in.
   late final Set<String> _initialIds = {
@@ -61,41 +62,41 @@ class _PackScreenState extends State<PackScreen> {
 
   Future<void> _addSticker(StickerKind? packKind) async {
     final source = await showSourceSheet(context, packKind: packKind);
-    if (source == null) return;
+    if (source == null || !mounted) return;
     final blocked = _viewModel.canTake(
-      source == StickerSource.video ? StickerKind.animated : StickerKind.still,
+      source.video ? StickerKind.animated : StickerKind.still,
     );
     if (blocked != null) return _fail(blocked);
-    final XFile? file;
+    final l = L10n.of(context);
+    final String? path;
     try {
-      file = switch (source) {
-        StickerSource.photo => await _picker.pickImage(
-          source: ImageSource.gallery,
-        ),
-        StickerSource.camera => await _picker.pickImage(
-          source: ImageSource.camera,
-        ),
-        StickerSource.video => await _picker.pickVideo(
-          source: ImageSource.gallery,
-        ),
-      };
-    } on Exception {
+      path = source.camera
+          ? await _media.capture(video: source.video)
+          : await _media.choose(
+              video: source.video,
+              title: source.video ? l.chooseVideoWith : l.choosePhotoWith,
+            );
+    } on PickException catch (error) {
+      debugPrint('Picking failed: $error');
       if (!mounted) return;
-      final l = L10n.of(context);
-      _show(
-        source == StickerSource.camera ? l.cantOpenCamera : l.cantOpenGallery,
-      );
+      _show(switch (error.problem) {
+        PickProblem.camera => l.cantOpenCamera,
+        PickProblem.noApp => l.cantOpenGallery,
+        PickProblem.wrongKind => source.video ? l.notAVideo : l.notAPicture,
+        PickProblem.unreadable => l.cantOpenFiles,
+      });
       return;
     }
+    final file = path;
     if (file == null || !mounted) return;
-    final isVideo = source == StickerSource.video;
+    final isVideo = source.video;
     final pack = _viewModel.pack;
     if (pack == null) return;
     final edited = await Navigator.of(context).push<EditedSticker>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => StickerEditorScreen(
-          path: file!.path,
+          path: file,
           isVideo: isVideo,
           encoder: _viewModel.encoder,
           remover: _viewModel.remover,

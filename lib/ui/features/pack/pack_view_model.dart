@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../data/repositories/pack_repository.dart';
 import '../../../data/services/background_remover.dart';
@@ -51,14 +52,45 @@ class PackViewModel extends ChangeNotifier {
           () => _deps.encoder.encodeStill(png),
           edited.emojis,
           replacing,
+          () async => edited.recipe,
         ),
         EditedClip(:final clip) => _makeSticker(
           StickerKind.animated,
           () => _deps.encoder.encodeClip(clip),
           edited.emojis,
           replacing,
+          () => _keepClipSource(edited.recipe),
         ),
       };
+
+  /// A small copy of the picked part of the video, so the sticker can be
+  /// edited again even if the original is deleted from the phone.
+  Future<StickerRecipe?> _keepClipSource(StickerRecipe? recipe) async {
+    if (recipe == null) return null;
+    final dir = await getTemporaryDirectory();
+    final file = File(
+      '${dir.path}/source_${DateTime.now().microsecondsSinceEpoch}.mp4',
+    );
+    final offset = await _deps.encoder.keepSource(
+      recipe.source,
+      recipe.start,
+      recipe.length,
+      file,
+    );
+    if (offset == null) return null;
+    return StickerRecipe(
+      video: true,
+      source: file.path,
+      framing: recipe.framing,
+      caption: recipe.caption,
+      start: offset,
+      length: recipe.length,
+    );
+  }
+
+  /// How [sticker] was made, or null if it can't be opened in the editor.
+  Future<StickerRecipe?> recipeFor(Sticker sticker) =>
+      _deps.repository.recipe(packId, sticker);
 
   /// Checks the pack can take a sticker of [kind] before the user spends
   /// time editing one.
@@ -75,6 +107,7 @@ class PackViewModel extends ChangeNotifier {
     Future<EncodedSticker> Function() encode,
     List<String> emojis,
     Sticker? replacing,
+    Future<StickerRecipe?> Function() recipe,
   ) async {
     final current = pack;
     if (current == null || isBusy) return null;
@@ -89,23 +122,21 @@ class PackViewModel extends ChangeNotifier {
     EncodedSticker? encoded;
     try {
       encoded = await encode();
+      final kept = await recipe();
       if (replacing == null) {
-        if (replacing == null) {
-          await _deps.repository.addSticker(packId, encoded, emojis: emojis);
-        } else {
-          await _deps.repository.replaceSticker(
-            packId,
-            replacing.id,
-            encoded,
-            emojis: emojis,
-          );
-        }
+        await _deps.repository.addSticker(
+          packId,
+          encoded,
+          emojis: emojis,
+          recipe: kept,
+        );
       } else {
         await _deps.repository.replaceSticker(
           packId,
           replacing.id,
           encoded,
           emojis: emojis,
+          recipe: kept,
         );
       }
       return null;

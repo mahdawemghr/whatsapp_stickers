@@ -234,6 +234,66 @@ class StickerEncoder {
   static double speedFor(Duration length) =>
       length > maxClip ? length.inMilliseconds / maxClip.inMilliseconds : 1;
 
+  /// Keeps the picked part of a video (plus a little either side) as a small
+  /// file, so the sticker can be edited later without the original. Returns
+  /// where the pick starts inside the kept file, or null if it failed.
+  Future<Duration?> keepSource(
+    String path,
+    Duration start,
+    Duration length,
+    File output,
+  ) async {
+    const margin = Duration(seconds: 2);
+    final from = start > margin ? start - margin : Duration.zero;
+    final ok = await run(
+      keepArguments(path, from, start - from + length + margin, output.path),
+    );
+    if (!ok || !await output.exists() || await output.length() == 0) {
+      if (await output.exists()) await output.delete();
+      return null;
+    }
+    return start - from;
+  }
+
+  /// A 720p MPEG-4 copy with its sound, which every phone can play back.
+  static List<String> keepArguments(
+    String path,
+    Duration from,
+    Duration length,
+    String output,
+  ) => [
+    '-y',
+    '-ss',
+    _seconds(from),
+    '-t',
+    _seconds(length),
+    '-i',
+    path,
+    '-vf',
+    "scale='if(gt(iw,ih),min(720,iw),-2)':'if(gt(iw,ih),-2,min(720,ih))'",
+    '-c:v',
+    'mpeg4',
+    '-q:v',
+    '4',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '96k',
+    output,
+  ];
+
+  /// Mirror first, then turn clockwise, as the editor shows it. Each filter
+  /// ends with a comma so it can sit in front of the next one.
+  static String orientFilters(Framing framing) => [
+    if (framing.flip) 'hflip,',
+    switch (framing.turns) {
+      1 => 'transpose=1,',
+      2 => 'hflip,vflip,',
+      3 => 'transpose=2,',
+      _ => '',
+    },
+  ].join();
+
   static List<String> clipArguments(
     ClipEdit edit,
     String output,
@@ -250,6 +310,7 @@ class StickerEncoder {
       'color=c=black@0.0:s=${side}x$side:r=${attempt.fps},format=rgba[bg]',
       '[0:v]setpts=(PTS-STARTPTS)/${speed.toStringAsFixed(4)},'
           'fps=${attempt.fps},'
+          '${orientFilters(edit.framing)}'
           'scale=${even(rect.width).clamp(2, 8192)}:${even(rect.height).clamp(2, 8192)},'
           'format=rgba[fg]',
       '[bg][fg]overlay=${rect.left.round()}:${rect.top.round()}:shortest=1'

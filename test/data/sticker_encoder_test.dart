@@ -173,6 +173,20 @@ void main() {
       expect(graph, isNot(contains('[1:v]')));
     });
 
+    test('a turned and mirrored video is turned the same way, then fitted', () {
+      final args = StickerEncoder.clipArguments(
+        clip(framing: const Framing(turns: 1, flip: true)),
+        '/out.webp',
+        StickerEncoder.animatedAttempts.first,
+      );
+      final graph = args[args.indexOf('-filter_complex') + 1];
+      // Mirror first, then a quarter turn clockwise, as the preview does.
+      expect(graph, contains('hflip,transpose=1,scale='));
+      // Tall 1080x1920 turned is wide: 512 x 288, centred.
+      expect(graph, contains('scale=512:288'));
+      expect(graph, contains('overlay=0:112'));
+    });
+
     test('a caption is drawn over every frame', () async {
       final ffmpeg = FakeFfmpeg([300 * kb]);
       final encoder = StickerEncoder(workDir: work, run: ffmpeg.call);

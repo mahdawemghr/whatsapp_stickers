@@ -1,4 +1,4 @@
-# Design direction — Stikr, "Sticker sheet" (owner: Maryam)
+# Design direction — Peely, "Sticker sheet" (owner: Maryam)
 
 Chosen by the user on 2026-12-21 (option A of three). Replaces the first
 "quiet workbench" direction, which the user found too plain: "simple" means

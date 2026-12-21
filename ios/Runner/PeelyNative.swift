@@ -2,12 +2,12 @@ import Flutter
 import UIKit
 import Vision
 
-/// Native side of the "stikr/whatsapp" and "stikr/cutout" channels on iOS.
+/// Native side of the "peely/whatsapp" and "peely/cutout" channels on iOS.
 /// NOTE: written without a Mac; it has not been compiled or run yet.
-enum StikrNative {
+enum PeelyNative {
   static func register(with registrar: FlutterPluginRegistrar) {
     let whatsApp = FlutterMethodChannel(
-      name: "stikr/whatsapp", binaryMessenger: registrar.messenger())
+      name: "peely/whatsapp", binaryMessenger: registrar.messenger())
     whatsApp.setMethodCallHandler { call, result in
       switch call.method {
       case "addPack":
@@ -27,7 +27,7 @@ enum StikrNative {
     }
 
     let cutout = FlutterMethodChannel(
-      name: "stikr/cutout", binaryMessenger: registrar.messenger())
+      name: "peely/cutout", binaryMessenger: registrar.messenger())
     cutout.setMethodCallHandler { call, result in
       guard call.method == "cutOut",
         let data = (call.arguments as? FlutterStandardTypedData)?.data
@@ -53,7 +53,7 @@ enum StikrNative {
 /// (stickers as base64 WebP), then WhatsApp is opened to read it.
 enum WhatsAppExport {
   static let pasteboardType = "net.whatsapp.third-party.sticker-pack"
-  static let publisher = "Stikr"
+  static let publisher = "Peely"
 
   static func send(packId: String, result: @escaping FlutterResult) {
     guard let url = URL(string: "whatsapp://stickerPack"),

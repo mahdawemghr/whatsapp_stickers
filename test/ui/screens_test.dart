@@ -32,7 +32,7 @@ void main() {
   tearDown(() async => root.delete(recursive: true));
 
   testWidgets('first launch shows one clear next step', (tester) async {
-    await tester.pumpWidget(StikrApp(dependencies: deps));
+    await tester.pumpWidget(PeelyApp(dependencies: deps));
 
     expect(find.text('Make your first pack'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'New pack'), findsOneWidget);
@@ -42,7 +42,7 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() => deps.repository.createPack('Cats'));
-    await tester.pumpWidget(StikrApp(dependencies: deps));
+    await tester.pumpWidget(PeelyApp(dependencies: deps));
 
     expect(find.text('No stickers yet'), findsOneWidget);
     await tester.tap(find.text('Cats'));
@@ -63,7 +63,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     await tester.runAsync(() => deps.repository.createPack('Cats'));
-    await tester.pumpWidget(StikrApp(dependencies: deps));
+    await tester.pumpWidget(PeelyApp(dependencies: deps));
     await tester.tap(find.text('Cats'));
     await tester.pumpAndSettle();
 
@@ -71,7 +71,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Photo'), findsOneWidget);
-    expect(find.text('Take a photo'), findsOneWidget);
+    expect(find.text('Take photo'), findsOneWidget);
+    expect(find.text('Record video'), findsOneWidget);
     expect(find.text('Video'), findsOneWidget);
     semantics.dispose();
   });
@@ -79,7 +80,7 @@ void main() {
   testWidgets('the language button switches the app to Arabic, right to left', (
     tester,
   ) async {
-    await tester.pumpWidget(StikrApp(dependencies: deps));
+    await tester.pumpWidget(PeelyApp(dependencies: deps));
     await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
 
@@ -99,7 +100,7 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(() => deps.repository.createPack('Cats'));
-    await tester.pumpWidget(StikrApp(dependencies: deps));
+    await tester.pumpWidget(PeelyApp(dependencies: deps));
     await tester.tap(find.text('Cats'));
     await tester.pumpAndSettle();
 
@@ -118,7 +119,7 @@ void main() {
 
   testWidgets('the trash button deletes the pack after asking', (tester) async {
     await tester.runAsync(() => deps.repository.createPack('Cats'));
-    await tester.pumpWidget(StikrApp(dependencies: deps));
+    await tester.pumpWidget(PeelyApp(dependencies: deps));
     await tester.tap(find.text('Cats'));
     await tester.pumpAndSettle();
 
@@ -146,7 +147,7 @@ void main() {
         );
       }
     });
-    await tester.pumpWidget(StikrApp(dependencies: deps));
+    await tester.pumpWidget(PeelyApp(dependencies: deps));
     await tester.tap(find.text('Cats'));
     await tester.pumpAndSettle();
 

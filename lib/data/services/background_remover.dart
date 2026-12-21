@@ -64,7 +64,7 @@ class BackgroundRemover {
     }
   }
 
-  static const _ios = MethodChannel('stikr/cutout');
+  static const _ios = MethodChannel('peely/cutout');
 
   /// iOS uses Apple's Vision subject lift (iOS 17+), via AppDelegate.
   Future<Uint8List> _cutOutIos(Uint8List png) async {

@@ -68,6 +68,16 @@ void paintCaption(Canvas canvas, double side, Caption caption) {
   fill.dispose();
 }
 
+/// The caption's unturned size in a sticker of [side].
+Size captionSize(Caption caption, double side) {
+  if (caption.isEmpty) return Size.zero;
+  final (stroke, fill) = _layoutCaption(caption, side);
+  final size = Size(fill.width, fill.height);
+  stroke.dispose();
+  fill.dispose();
+  return size;
+}
+
 /// Whether [point] (in a sticker of [side]) touches the caption, with some
 /// slack so a small caption is still easy to grab.
 bool captionHit(Caption caption, double side, Offset point) {
@@ -105,15 +115,35 @@ void paintSticker(
     );
     final source = Offset.zero & size;
     final paint = Paint()..filterQuality = FilterQuality.high;
+    // Draws the picture into [rect], mirrored and turned as framed.
+    void draw(Paint paint) {
+      final upright = framing.turns.isOdd
+          ? Size(rect.height, rect.width)
+          : rect.size;
+      canvas
+        ..save()
+        ..translate(rect.center.dx, rect.center.dy)
+        ..rotate(framing.turns * math.pi / 2)
+        ..scale(framing.flip ? -1 : 1, 1);
+      canvas.drawImageRect(
+        picture,
+        source,
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: upright.width,
+          height: upright.height,
+        ),
+        paint,
+      );
+      canvas.restore();
+    }
+
     if (cutout) {
       // A die-cut edge that follows the subject: the picture grown a little
       // and painted white, under the picture itself.
       if (border) {
         final edge = side * 0.025;
-        canvas.drawImageRect(
-          picture,
-          source,
-          rect,
+        draw(
           Paint()
             ..filterQuality = FilterQuality.medium
             ..imageFilter = ui.ImageFilter.dilate(radiusX: edge, radiusY: edge)
@@ -123,11 +153,11 @@ void paintSticker(
             ),
         );
       }
-      canvas.drawImageRect(picture, source, rect, paint);
+      draw(paint);
     } else {
       canvas.save();
       if (border) canvas.clipRRect(rounded);
-      canvas.drawImageRect(picture, source, rect, paint);
+      draw(paint);
       canvas.restore();
       if (border) {
         final width = side * 0.03;

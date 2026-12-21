@@ -23,7 +23,7 @@ Future<void> main() async {
   await Future.wait([repository.load(), settings.load()]);
 
   runApp(
-    StikrApp(
+    PeelyApp(
       dependencies: Dependencies(
         repository: repository,
         encoder: StickerEncoder(workDir: Directory('${temp.path}/encode')),

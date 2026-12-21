@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="Stikr"
+        android:label="Peely"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Ask Play services to fetch the cut-out model at install time. -->
