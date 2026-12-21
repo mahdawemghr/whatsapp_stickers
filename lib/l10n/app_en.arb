@@ -1,0 +1,189 @@
+{
+  "@@locale": "en",
+  "appTitle": "Stikr",
+  "homeTitle": "Your\nstickers",
+  "newPack": "New pack",
+  "defaultPackName": "My stickers",
+  "emptyTitle": "Make your first pack",
+  "emptyBody": "Turn photos and short videos into stickers, then add them to WhatsApp.",
+  "switchLanguage": "العربية",
+  "switchLanguageTooltip": "Switch to Arabic",
+  "stickerCount": "{count, plural, =0{No stickers yet} =1{1 sticker} other{{count} stickers}}",
+  "@stickerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "animatedStickerCount": "{count, plural, =1{Animated, 1 sticker} other{Animated, {count} stickers}}",
+  "@animatedStickerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packFill": "{count} of {max}",
+  "@packFill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "packFillAnimated": "{count} of {max}, animated",
+  "@packFillAnimated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "addedBadge": "In WhatsApp",
+  "renamePack": "Rename pack",
+  "deletePack": "Delete pack",
+  "deletePackTitle": "Delete this pack?",
+  "deletePackBody": "Its stickers are removed from this phone. Stickers already added to WhatsApp stay there.",
+  "keep": "Keep",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "save": "Save",
+  "packNameTitle": "Pack name",
+  "packNameHint": "Office mood",
+  "packGone": "This pack was deleted.",
+  "stickerSemantics": "Sticker {index} of {count}, open",
+  "@stickerSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "useAsIcon": "Use as pack icon",
+  "isPackIcon": "This is the pack icon",
+  "packIconNote": "WhatsApp shows the first sticker as the pack icon.",
+  "addSticker": "Add sticker",
+  "makingSticker": "Making sticker",
+  "needMore": "{count, plural, =1{Add 1 more sticker. WhatsApp needs at least {min}.} other{Add {count} more stickers. WhatsApp needs at least {min}.}}",
+  "@needMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "addToWhatsApp": "Add to WhatsApp",
+  "addingToWhatsApp": "Adding to WhatsApp",
+  "addedToWhatsApp": "Added to WhatsApp",
+  "addedNote": "Already in WhatsApp. New stickers show up there on their own.",
+  "addedToast": "Added. Open any chat in WhatsApp to use it.",
+  "addStickerTitle": "Add a sticker",
+  "sourceNoteAny": "A pack holds either still or animated stickers, not both.",
+  "sourceNoteStill": "This pack has still stickers, so videos go in a new pack.",
+  "sourceNoteAnimated": "This pack is animated, so photos go in a new pack.",
+  "sourcePhoto": "Photo",
+  "sourcePhotoDetail": "Still sticker from your gallery",
+  "sourceCamera": "Take a photo",
+  "sourceCameraDetail": "Still sticker from the camera",
+  "sourceVideo": "Video",
+  "sourceVideoDetail": "Animated sticker, up to 6 seconds",
+  "cantOpenGallery": "Couldn't open your gallery. Check Stikr's permissions in Settings.",
+  "cantOpenCamera": "Couldn't open the camera. Check Stikr's permissions in Settings.",
+  "problemPackFull": "This pack is full. WhatsApp allows {max} stickers per pack.",
+  "@problemPackFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "problemMixedKinds": "Still and animated stickers can't share a pack. Start a new pack for this one.",
+  "problemPhotoTooDetailed": "This photo has too much detail to fit WhatsApp's 100 KB limit.",
+  "problemClipTooBusy": "This clip is too busy to fit WhatsApp's 500 KB limit. Try a shorter or calmer part.",
+  "problemUnreadable": "This file couldn't be read. Try another one.",
+  "problemNoSpace": "Couldn't save the sticker. Check that your phone has free space.",
+  "problemStickerFailed": "Couldn't make this sticker. Try again or pick another file.",
+  "problemDeleteFailed": "Couldn't delete this pack. Try again.",
+  "problemWhatsAppMissing": "WhatsApp isn't installed on this phone.",
+  "problemWhatsAppOld": "This WhatsApp version can't add sticker packs. Update WhatsApp and try again.",
+  "problemWhatsAppRejected": "WhatsApp didn't accept this pack: {detail}",
+  "@problemWhatsAppRejected": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "problemWhatsAppAndroidOnly": "Adding to WhatsApp works on Android for now.",
+  "problemWhatsAppFailed": "Couldn't open WhatsApp. Try again.",
+  "editTitle": "Edit sticker",
+  "editHint": "Drag the photo or the caption to move it. Pinch to resize; twist the caption to turn it. Double-tap to reset the photo.",
+  "captionHint": "Add a caption",
+  "captionColor": "Caption colour",
+  "whiteBorder": "White border",
+  "trimTitle": "Part of the video",
+  "clipSeconds": "{seconds} seconds",
+  "@clipSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "clipSpeed": "Plays {speed}× faster to fit 6 seconds",
+  "@clipSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "silentNote": "WhatsApp stickers have no sound.",
+  "makeSticker": "Make sticker",
+  "chatPreview": "Preview in chat",
+  "chatSample": "Look what I made 👇",
+  "removeBackground": "Remove background",
+  "removeBackgroundNote": "Keeps the main subject. Done on your phone.",
+  "removingBackground": "Removing background",
+  "cutoutNotReady": "The background tool is still downloading. Try again in a minute.",
+  "cutoutNoSubject": "Couldn't find a clear subject in this photo.",
+  "cutoutUnsupported": "Removing backgrounds works on Android for now.",
+  "touchUp": "Touch up the edges",
+  "brushErase": "Erase",
+  "brushRestore": "Restore",
+  "brushSize": "Brush size",
+  "brushHint": "Paint to erase or bring back parts of the photo.",
+  "undo": "Undo",
+  "done": "Done",
+  "emojiTitle": "Emoji",
+  "emojiNote": "WhatsApp suggests this sticker when someone types these. Pick up to 3.",
+  "stickerPosition": "{index} of {count}",
+  "@stickerPosition": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editSticker": "Edit",
+  "makeIcon": "Make icon",
+  "packIconBadge": "Pack icon",
+  "deleteStickerTitle": "Delete this sticker?",
+  "stickerUpdated": "Sticker updated"
+}
