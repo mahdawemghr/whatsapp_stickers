@@ -21,9 +21,13 @@ enum StickerKind { still, animated }
 
 @immutable
 class Sticker {
-  const Sticker({required this.id, required this.emojis});
+  const Sticker({required this.id, required this.emojis, this.sound});
 
   final String id;
+
+  /// The sound file WhatsApp plays when the sticker is tapped, in the pack
+  /// folder; null for a silent sticker.
+  final String? sound;
 
   /// 1–3 emojis. WhatsApp uses them to search stickers.
   final List<String> emojis;
@@ -36,13 +40,16 @@ class Sticker {
   String get thumbnailName => '${id}_thumb.png';
 
   Sticker copyWith({List<String>? emojis}) =>
-      Sticker(id: id, emojis: emojis ?? this.emojis);
+      Sticker(id: id, emojis: emojis ?? this.emojis, sound: sound);
 
-  Map<String, Object> toJson() => {'id': id, 'emojis': emojis};
+  bool get hasSound => sound != null;
+
+  Map<String, Object> toJson() => {'id': id, 'emojis': emojis, 'sound': ?sound};
 
   factory Sticker.fromJson(Map<String, Object?> json) => Sticker(
     id: json['id']! as String,
     emojis: (json['emojis']! as List).cast<String>(),
+    sound: json['sound'] as String?,
   );
 }
 

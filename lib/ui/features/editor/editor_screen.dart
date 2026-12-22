@@ -87,7 +87,9 @@ class _StickerEditorScreenState extends State<StickerEditorScreen> {
   Duration _length = Duration.zero;
   Duration _start = Duration.zero;
   Duration _end = Duration.zero;
-  bool _sound = true;
+
+  /// Whether the sticker keeps the clip's sound; the preview plays it too.
+  late bool _sound = widget.recipe?.sound ?? true;
   bool _scrubbing = false;
   Duration? _pendingSeek;
   bool _seeking = false;
@@ -104,6 +106,7 @@ class _StickerEditorScreenState extends State<StickerEditorScreen> {
     _start,
     _end,
     _cutout?.canUndo ?? false,
+    _sound,
   );
 
   bool get _changed => _opened != null && _opened != _settings();
@@ -533,6 +536,7 @@ class _StickerEditorScreenState extends State<StickerEditorScreen> {
                     caption: _caption,
                   ),
             thumbnailPng: await _renderClipStill(96),
+            keepSound: _sound,
           ),
           emojis: [..._emojis],
           recipe: StickerRecipe(
@@ -542,6 +546,7 @@ class _StickerEditorScreenState extends State<StickerEditorScreen> {
             caption: _caption,
             start: _start,
             length: _end - _start,
+            sound: _sound,
           ),
         );
       }
@@ -1261,7 +1266,17 @@ class _StickerEditorScreenState extends State<StickerEditorScreen> {
             icon: LucideIcons.gauge,
             text: l.clipSpeed(speed.toStringAsFixed(1)),
           ),
-        EditorNote(icon: LucideIcons.info, text: l.silentNote),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: Icon(_sound ? LucideIcons.volume2 : LucideIcons.volumeX),
+          title: Text(l.stickerSound, style: text.titleMedium),
+          subtitle: Text(
+            _sound ? l.stickerSoundOn : l.stickerSoundOff,
+            style: text.bodySmall,
+          ),
+          value: _sound,
+          onChanged: (_) => _toggleSound(),
+        ),
         const SizedBox(height: Space.s),
       ],
     );

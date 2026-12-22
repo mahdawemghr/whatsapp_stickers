@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,12 @@ import 'package:whatsapp_stickers/data/services/settings.dart';
 import 'package:whatsapp_stickers/data/services/sticker_encoder.dart';
 import 'package:whatsapp_stickers/data/services/whatsapp_service.dart';
 import 'package:whatsapp_stickers/domain/models/sticker_pack.dart';
+import 'package:whatsapp_stickers/domain/models/failure.dart';
+import 'package:whatsapp_stickers/domain/models/sticker_edit.dart';
+import 'package:whatsapp_stickers/l10n/app_localizations.dart';
+import 'package:whatsapp_stickers/ui/core/theme.dart';
+import 'package:whatsapp_stickers/ui/features/pack/make_sticker_flow.dart';
+import 'package:whatsapp_stickers/ui/features/pack/pack_view_model.dart';
 
 void main() {
   late Directory root;
@@ -168,10 +175,92 @@ void main() {
     expect(deps.repository.packs.value.single.stickers, hasLength(1));
     expect(find.text('1 of 1'), findsOneWidget);
   });
+  testWidgets('a sticker over the size limit offers smaller, edit or cancel', (
+    tester,
+  ) async {
+    final pack = await tester.runAsync(() => deps.repository.createPack('Big'));
+    // An encoder whose output never fits, like a very detailed photo.
+    final bigDeps = Dependencies(
+      repository: deps.repository,
+      encoder: StickerEncoder(
+        workDir: root,
+        run: (args) async {
+          await File(args.last).writeAsBytes(Uint8List(200 * 1024));
+          return true;
+        },
+      ),
+      whatsApp: const WhatsAppService(),
+      settings: deps.settings,
+      backgroundRemover: deps.backgroundRemover,
+    );
+    final viewModel = PackViewModel(dependencies: bigDeps, packId: pack!.id);
+    var editAgainCalls = 0;
+    ({bool made, Failure? failure})? result;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        localizationsDelegates: L10n.localizationsDelegates,
+        supportedLocales: L10n.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => result = await makeStickerFlow(
+              context,
+              viewModel,
+              EditedPhoto(tinyPng, emojis: const ['😀']),
+              editAgain: (_) async {
+                editAgainCalls++;
+                return null;
+              },
+            ),
+            child: const Text('make'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('make'));
+    await settleUntil(
+      tester,
+      () => find.byType(AlertDialog).evaluate().isNotEmpty || result != null,
+    );
+    expect(find.text('Too big for WhatsApp'), findsOneWidget);
+    expect(find.text('Make smaller'), findsOneWidget);
+    expect(find.text('Edit again'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+
+    await tester.tap(find.text('Make smaller'));
+    await tester.pumpAndSettle(); // let the first dialog close
+    await settleUntil(
+      tester,
+      () => find.byType(AlertDialog).evaluate().isNotEmpty || result != null,
+    );
+    expect(find.text('Too big for WhatsApp'), findsOneWidget);
+    expect(find.text('Make smaller'), findsNothing, reason: 'already tried');
+    expect(find.textContaining('Even at lower quality'), findsOneWidget);
+
+    await tester.tap(find.text('Edit again'));
+    await settleUntil(tester, () => result != null);
+    expect(editAgainCalls, 1);
+    expect(result?.made, isFalse);
+    expect(result?.failure, isNull, reason: 'backing out needs no message');
+    expect(viewModel.pack!.stickers, isEmpty);
+    viewModel.dispose();
+  });
 }
 
 /// Saving touches real files. Each file step finishes in real time and then
 /// continues in the test's fake time, so alternate the two until it is done.
+/// Lets real file work run until [done], for flows with many file steps.
+Future<void> settleUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 200 && !done(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
 Future<void> settleFileWork(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.runAsync(

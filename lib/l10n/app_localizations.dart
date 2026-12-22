@@ -499,12 +499,6 @@ abstract class L10n {
   /// **'Plays {speed}× faster to fit 6 seconds'**
   String clipSpeed(String speed);
 
-  /// No description provided for @silentNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The sound plays here so you can find the moment. WhatsApp stickers can\'t play sound, so the sticker will be silent.'**
-  String get silentNote;
-
   /// No description provided for @makeSticker.
   ///
   /// In en, this message translates to:
@@ -840,6 +834,90 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'This sticker was made before video stickers could be edited. Make it again from the video to edit it.'**
   String get cantEditOldVideo;
+
+  /// No description provided for @stickerSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound in the sticker'**
+  String get stickerSound;
+
+  /// No description provided for @stickerSoundOn.
+  ///
+  /// In en, this message translates to:
+  /// **'People tap the sticker in WhatsApp to hear it. Needs WhatsApp from December 2026 or newer; older versions show it silent.'**
+  String get stickerSoundOn;
+
+  /// No description provided for @stickerSoundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The sticker will be silent.'**
+  String get stickerSoundOff;
+
+  /// No description provided for @soundBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Has sound'**
+  String get soundBadge;
+
+  /// No description provided for @playStickerSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play sound'**
+  String get playStickerSound;
+
+  /// No description provided for @tooBigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Too big for WhatsApp'**
+  String get tooBigTitle;
+
+  /// No description provided for @tooBigVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'This sticker comes out bigger than WhatsApp\'s 500 KB limit for animated stickers, so WhatsApp would refuse it.'**
+  String get tooBigVideo;
+
+  /// No description provided for @tooBigPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'This sticker comes out bigger than WhatsApp\'s 100 KB limit for stickers, so WhatsApp would refuse it.'**
+  String get tooBigPhoto;
+
+  /// No description provided for @tooBigHowVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Make smaller lowers the quality and frame rate. Or edit it again: a shorter or calmer part of the video fits more easily.'**
+  String get tooBigHowVideo;
+
+  /// No description provided for @tooBigHowPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Make smaller lowers the quality. Or edit it again: zooming in on less detail fits more easily.'**
+  String get tooBigHowPhoto;
+
+  /// No description provided for @tooBigStillVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Even at lower quality it\'s still too big. Edit it again and pick a shorter or calmer part of the video.'**
+  String get tooBigStillVideo;
+
+  /// No description provided for @tooBigStillPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Even at lower quality it\'s still too big. Edit it again and zoom in on less detail.'**
+  String get tooBigStillPhoto;
+
+  /// No description provided for @editAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit again'**
+  String get editAgain;
+
+  /// No description provided for @makeSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make smaller'**
+  String get makeSmaller;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

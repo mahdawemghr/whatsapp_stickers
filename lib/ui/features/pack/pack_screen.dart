@@ -13,8 +13,10 @@ import '../../core/failure_text.dart';
 import '../../core/sticker_tile.dart';
 import '../../core/theme.dart';
 import '../editor/editor_screen.dart';
+import 'make_sticker_flow.dart';
 import 'pack_view_model.dart';
 import 'source_sheet.dart';
+import 'sound_widgets.dart';
 import 'sticker_view_screen.dart';
 
 class PackScreen extends StatefulWidget {
@@ -92,20 +94,32 @@ class _PackScreenState extends State<PackScreen> {
     final isVideo = source.video;
     final pack = _viewModel.pack;
     if (pack == null) return;
-    final edited = await Navigator.of(context).push<EditedSticker>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => StickerEditorScreen(
-          path: file,
-          isVideo: isVideo,
-          encoder: _viewModel.encoder,
-          remover: _viewModel.remover,
-          sheet: SheetColor.forPack(pack),
-        ),
-      ),
+    final sheet = SheetColor.forPack(pack);
+    Future<EditedSticker?> openEditor({EditedSticker? previous}) =>
+        Navigator.of(context).push<EditedSticker>(
+          MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (_) => StickerEditorScreen(
+              // Editing again starts from the same source and settings.
+              path: previous?.recipe?.source ?? file,
+              isVideo: isVideo,
+              encoder: _viewModel.encoder,
+              remover: _viewModel.remover,
+              sheet: sheet,
+              initialEmojis: previous?.emojis ?? const ['😀'],
+              recipe: previous?.recipe,
+            ),
+          ),
+        );
+    final edited = await openEditor();
+    if (edited == null || !mounted) return;
+    final result = await makeStickerFlow(
+      context,
+      _viewModel,
+      edited,
+      editAgain: (previous) => openEditor(previous: previous),
     );
-    if (edited == null) return;
-    _fail(await _viewModel.addEdited(edited));
+    _fail(result.failure);
   }
 
   Future<void> _addToWhatsApp() async {
@@ -281,12 +295,23 @@ class _PackScreenState extends State<PackScreen> {
                                 excludeSemantics: true,
                                 child: Pressable(
                                   onTap: () => _openSticker(i),
-                                  child: Hero(
-                                    tag: stickerHeroTag(sticker),
-                                    child: DieCutSticker(
-                                      file: _viewModel.stickerFile(sticker),
-                                      angle: tiltFor(sticker.id),
-                                    ),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Hero(
+                                        tag: stickerHeroTag(sticker),
+                                        child: DieCutSticker(
+                                          file: _viewModel.stickerFile(sticker),
+                                          angle: tiltFor(sticker.id),
+                                        ),
+                                      ),
+                                      if (sticker.hasSound)
+                                        const PositionedDirectional(
+                                          end: 2,
+                                          bottom: 2,
+                                          child: SoundBadge(),
+                                        ),
+                                    ],
                                   ),
                                 ),
                               ),

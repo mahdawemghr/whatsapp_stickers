@@ -271,10 +271,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get silentNote =>
-      'The sound plays here so you can find the moment. WhatsApp stickers can\'t play sound, so the sticker will be silent.';
-
-  @override
   String get makeSticker => 'Make sticker';
 
   @override
@@ -449,4 +445,53 @@ class L10nEn extends L10n {
   @override
   String get cantEditOldVideo =>
       'This sticker was made before video stickers could be edited. Make it again from the video to edit it.';
+
+  @override
+  String get stickerSound => 'Sound in the sticker';
+
+  @override
+  String get stickerSoundOn =>
+      'People tap the sticker in WhatsApp to hear it. Needs WhatsApp from December 2026 or newer; older versions show it silent.';
+
+  @override
+  String get stickerSoundOff => 'The sticker will be silent.';
+
+  @override
+  String get soundBadge => 'Has sound';
+
+  @override
+  String get playStickerSound => 'Play sound';
+
+  @override
+  String get tooBigTitle => 'Too big for WhatsApp';
+
+  @override
+  String get tooBigVideo =>
+      'This sticker comes out bigger than WhatsApp\'s 500 KB limit for animated stickers, so WhatsApp would refuse it.';
+
+  @override
+  String get tooBigPhoto =>
+      'This sticker comes out bigger than WhatsApp\'s 100 KB limit for stickers, so WhatsApp would refuse it.';
+
+  @override
+  String get tooBigHowVideo =>
+      'Make smaller lowers the quality and frame rate. Or edit it again: a shorter or calmer part of the video fits more easily.';
+
+  @override
+  String get tooBigHowPhoto =>
+      'Make smaller lowers the quality. Or edit it again: zooming in on less detail fits more easily.';
+
+  @override
+  String get tooBigStillVideo =>
+      'Even at lower quality it\'s still too big. Edit it again and pick a shorter or calmer part of the video.';
+
+  @override
+  String get tooBigStillPhoto =>
+      'Even at lower quality it\'s still too big. Edit it again and zoom in on less detail.';
+
+  @override
+  String get editAgain => 'Edit again';
+
+  @override
+  String get makeSmaller => 'Make smaller';
 }

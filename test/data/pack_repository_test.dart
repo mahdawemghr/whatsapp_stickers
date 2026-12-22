@@ -254,4 +254,33 @@ void main() {
     );
     expect(await repo.recipe(pack.id, sticker), isNull);
   });
+
+  test(
+    'a sticker sound is kept, listed for WhatsApp and deleted with it',
+    () async {
+      final pack = await repo.createPack('Loud');
+      final encodedClip = await encoded(StickerKind.animated);
+      final sound = File('${scratch.path}/x_sound.opus')
+        ..writeAsStringSync('ogg');
+      final sticker = await repo.addSticker(
+        pack.id,
+        EncodedSticker(
+          webp: encodedClip.webp,
+          thumbnail: encodedClip.thumbnail,
+          kind: StickerKind.animated,
+          sound: sound,
+        ),
+      );
+
+      expect(sticker.sound, '${sticker.id}_sound.opus');
+      final index = File('${root.path}/packs.json').readAsStringSync();
+      expect(index, contains('"sound":"${sticker.id}_sound.opus"'));
+      final reloaded = PackRepository(root);
+      await reloaded.load();
+      expect(reloaded.byId(pack.id).stickers.single.hasSound, isTrue);
+
+      await repo.deleteSticker(pack.id, sticker.id);
+      expect(repo.packDir(pack.id).listSync().whereType<File>(), isEmpty);
+    },
+  );
 }

@@ -77,7 +77,7 @@ class StickerContentProvider : ContentProvider() {
         val pack = readPacks().firstOrNull { it.id == packId }
             ?: throw FileNotFoundException("No pack $packId")
         // Only serve files the pack lists; never build a path from raw input.
-        val allowed = pack.stickers.map { it.fileName } + "tray.png"
+        val allowed = pack.stickers.flatMap { listOfNotNull(it.fileName, it.sound) } + "tray.png"
         if (!SAFE_NAME.matches(fileName) || fileName !in allowed) {
             throw FileNotFoundException("Not part of pack $packId: $fileName")
         }
@@ -90,7 +90,12 @@ class StickerContentProvider : ContentProvider() {
         ALL_PACKS -> "vnd.android.cursor.dir/vnd.$authority.$METADATA"
         ONE_PACK -> "vnd.android.cursor.item/vnd.$authority.$METADATA"
         PACK_STICKERS -> "vnd.android.cursor.dir/vnd.$authority.$STICKERS"
-        STICKER_FILE -> if (uri.lastPathSegment == "tray.png") "image/png" else "image/webp"
+        STICKER_FILE -> when (uri.lastPathSegment?.substringAfterLast('.')) {
+            "png" -> "image/png"
+            "opus" -> "audio/ogg"
+            "m4a" -> "audio/mp4"
+            else -> "image/webp"
+        }
         else -> throw IllegalArgumentException("Unknown URI: $uri")
     }
 
@@ -128,11 +133,18 @@ class StickerContentProvider : ContentProvider() {
     }
 
     private fun stickersCursor(uri: Uri): Cursor {
+        // sticker_sound_file_name: WhatsApp 2.26.48.10+ plays it when the
+        // sticker is tapped; older versions ignore the column. Empty = silent.
         val cursor = MatrixCursor(
-            arrayOf("sticker_file_name", "sticker_emoji", "sticker_accessibility_text")
+            arrayOf(
+                "sticker_file_name",
+                "sticker_emoji",
+                "sticker_accessibility_text",
+                "sticker_sound_file_name",
+            )
         )
         readPacks().firstOrNull { it.id == uri.lastPathSegment }?.stickers?.forEach {
-            cursor.addRow(arrayOf<Any>(it.fileName, it.emojis.joinToString(","), ""))
+            cursor.addRow(arrayOf<Any>(it.fileName, it.emojis.joinToString(","), "", it.sound ?: ""))
         }
         cursor.setNotificationUri(requireNotNull(context).contentResolver, uri)
         return cursor
@@ -174,9 +186,11 @@ class StickerContentProvider : ContentProvider() {
                 stickers = (0 until stickers.length()).map { j ->
                     val s = stickers.getJSONObject(j)
                     val emojis = s.getJSONArray("emojis")
+                    val sound = s.optString("sound", "").takeIf { SAFE_NAME.matches(it) }
                     Sticker(
                         fileName = "${s.getString("id")}.webp",
                         emojis = (0 until emojis.length()).map { emojis.getString(it) },
+                        sound = sound,
                     )
                 },
             )
@@ -191,7 +205,7 @@ class StickerContentProvider : ContentProvider() {
         val stickers: List<Sticker>,
     )
 
-    private data class Sticker(val fileName: String, val emojis: List<String>)
+    private data class Sticker(val fileName: String, val emojis: List<String>, val sound: String?)
 
     override fun insert(uri: Uri, values: ContentValues?): Uri =
         throw UnsupportedOperationException("Read-only")

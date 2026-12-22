@@ -12,7 +12,9 @@ import '../../core/failure_text.dart';
 import '../../core/sticker_tile.dart';
 import '../../core/theme.dart';
 import '../editor/editor_screen.dart';
+import 'make_sticker_flow.dart';
 import 'pack_view_model.dart';
+import 'sound_widgets.dart';
 
 String stickerHeroTag(Sticker sticker) => 'sticker-${sticker.id}';
 
@@ -79,28 +81,40 @@ class _StickerViewScreenState extends State<StickerViewScreen> {
       _show(l.cantEditOldVideo);
       return;
     }
-    final edited = await Navigator.of(context).push<EditedSticker>(
+    Future<EditedSticker?> openEditor({
+      EditedSticker? previous,
+    }) => Navigator.of(context).push<EditedSticker>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => StickerEditorScreen(
-          path: recipe?.source ?? _vm.stickerFile(sticker).path,
+          path:
+              previous?.recipe?.source ??
+              recipe?.source ??
+              _vm.stickerFile(sticker).path,
           isVideo: animated,
           encoder: _vm.encoder,
           remover: _vm.remover,
           sheet: sheet,
-          initialEmojis: sticker.emojis,
+          initialEmojis: previous?.emojis ?? sticker.emojis,
           // An old sticker already has its border; a second would double it.
           initialBorder: false,
-          recipe: recipe,
+          recipe: previous?.recipe ?? recipe,
         ),
       ),
     );
+    final edited = await openEditor();
     if (edited == null || !mounted) return;
-    final failure = await _vm.addEdited(edited, replacing: sticker);
+    final result = await makeStickerFlow(
+      context,
+      _vm,
+      edited,
+      replacing: sticker,
+      editAgain: (previous) => openEditor(previous: previous),
+    );
     if (!mounted) return;
-    if (failure != null) {
+    if (result.failure case final failure?) {
       _show(failure.text(l));
-    } else {
+    } else if (result.made) {
       HapticFeedback.lightImpact();
       _show(l.stickerUpdated);
     }
@@ -326,6 +340,16 @@ class _StickerPage extends StatelessWidget {
                         semanticLabel: sticker.emojis.join(' '),
                       ),
                     ),
+                    if (viewModel.soundFile(sticker) case final sound?
+                        when !busy)
+                      PositionedDirectional(
+                        top: 0,
+                        end: 0,
+                        child: PlaySoundButton(
+                          key: ValueKey(sound.path),
+                          file: sound,
+                        ),
+                      ),
                     if (busy)
                       Center(
                         child: Semantics(

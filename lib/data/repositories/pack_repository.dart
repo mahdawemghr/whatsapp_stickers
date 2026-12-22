@@ -13,11 +13,15 @@ class EncodedSticker {
     required this.webp,
     required this.thumbnail,
     required this.kind,
+    this.sound,
   });
 
   final File webp;
   final File thumbnail;
   final StickerKind kind;
+
+  /// Opus or M4A that WhatsApp plays when the sticker is tapped.
+  final File? sound;
 }
 
 /// Packs live on disk as `<root>/packs.json` plus one folder per pack.
@@ -102,6 +106,19 @@ class PackRepository {
     ).writeAsString(jsonEncode(kept.toJson()), flush: true);
   }
 
+  /// Moves the encoded sound (if any) into the pack; returns its file name.
+  Future<String?> _keepSound(
+    String packId,
+    String stickerId,
+    File? sound,
+  ) async {
+    if (sound == null) return null;
+    final ext = sound.path.endsWith('.m4a') ? 'm4a' : 'opus';
+    final name = '${stickerId}_sound.$ext';
+    await _move(sound, '${packDir(packId).path}/$name');
+    return name;
+  }
+
   /// Every file that belongs to [stickerId]: the WebP, thumbnail and recipe.
   Future<void> _deleteStickerFiles(String packId, String stickerId) async {
     final dir = packDir(packId);
@@ -181,14 +198,20 @@ class PackRepository {
         'Pack $packId cannot take a ${encoded.kind.name} sticker',
       );
     }
-    final sticker = Sticker(id: _newId(), emojis: _validEmojis(emojis));
+    final id = _newId();
     final dir = packDir(packId).path;
-    final webp = File('$dir/${sticker.fileName}');
-    final thumb = File('$dir/${sticker.thumbnailName}');
+    final webp = File('$dir/$id.webp');
+    final thumb = File('$dir/${id}_thumb.png');
+    late final Sticker sticker;
     try {
       await _move(encoded.webp, webp.path);
       await _move(encoded.thumbnail, thumb.path);
-      if (recipe != null) await _keepRecipeSafely(packId, sticker.id, recipe);
+      sticker = Sticker(
+        id: id,
+        emojis: _validEmojis(emojis),
+        sound: await _keepSound(packId, id, encoded.sound),
+      );
+      if (recipe != null) await _keepRecipeSafely(packId, id, recipe);
       await _update(
         pack.copyWith(
           stickers: [...pack.stickers, sticker],
@@ -196,7 +219,7 @@ class PackRepository {
         ),
       );
     } on Object {
-      await _deleteStickerFiles(packId, sticker.id);
+      await _deleteStickerFiles(packId, id);
       rethrow;
     }
     return sticker;
@@ -220,19 +243,25 @@ class PackRepository {
       );
     }
     final old = pack.stickers[index];
-    final sticker = Sticker(id: _newId(), emojis: _validEmojis(emojis));
+    final id = _newId();
     final dir = packDir(packId).path;
-    final webp = File('$dir/${sticker.fileName}');
-    final thumb = File('$dir/${sticker.thumbnailName}');
+    final webp = File('$dir/$id.webp');
+    final thumb = File('$dir/${id}_thumb.png');
+    late final Sticker sticker;
     try {
       await _move(encoded.webp, webp.path);
       await _move(encoded.thumbnail, thumb.path);
-      if (recipe != null) await _keepRecipeSafely(packId, sticker.id, recipe);
+      sticker = Sticker(
+        id: id,
+        emojis: _validEmojis(emojis),
+        sound: await _keepSound(packId, id, encoded.sound),
+      );
+      if (recipe != null) await _keepRecipeSafely(packId, id, recipe);
       await _update(
         pack.copyWith(stickers: [...pack.stickers]..[index] = sticker),
       );
     } on Object {
-      await _deleteStickerFiles(packId, sticker.id);
+      await _deleteStickerFiles(packId, id);
       rethrow;
     }
     await _deleteStickerFiles(packId, old.id);

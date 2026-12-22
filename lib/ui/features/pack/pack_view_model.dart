@@ -40,28 +40,40 @@ class PackViewModel extends ChangeNotifier {
   File stickerFile(Sticker sticker) =>
       _deps.repository.stickerFile(packId, sticker);
 
+  /// The sound WhatsApp plays for [sticker], or null if it is silent.
+  File? soundFile(Sticker sticker) => switch (sticker.sound) {
+    final name? => File('${_deps.repository.packDir(packId).path}/$name'),
+    null => null,
+  };
+
   StickerEncoder get encoder => _deps.encoder;
   BackgroundRemover get remover => _deps.backgroundRemover;
 
   /// Encodes what the editor made and adds it to the pack, or puts it where
   /// [replacing] was.
-  Future<Failure?> addEdited(EditedSticker edited, {Sticker? replacing}) =>
-      switch (edited) {
-        EditedPhoto(:final png) => _makeSticker(
-          StickerKind.still,
-          () => _deps.encoder.encodeStill(png),
-          edited.emojis,
-          replacing,
-          () async => edited.recipe,
-        ),
-        EditedClip(:final clip) => _makeSticker(
-          StickerKind.animated,
-          () => _deps.encoder.encodeClip(clip),
-          edited.emojis,
-          replacing,
-          () => _keepClipSource(edited.recipe),
-        ),
-      };
+  /// Makes [edited] into a sticker (in [replacing]'s place, if given).
+  /// [smaller] lowers quality and frame rate, for a sticker that came out
+  /// over WhatsApp's size limit.
+  Future<Failure?> addEdited(
+    EditedSticker edited, {
+    Sticker? replacing,
+    bool smaller = false,
+  }) => switch (edited) {
+    EditedPhoto(:final png) => _makeSticker(
+      StickerKind.still,
+      () => _deps.encoder.encodeStill(png, smaller: smaller),
+      edited.emojis,
+      replacing,
+      () async => edited.recipe,
+    ),
+    EditedClip(:final clip) => _makeSticker(
+      StickerKind.animated,
+      () => _deps.encoder.encodeClip(clip, smaller: smaller),
+      edited.emojis,
+      replacing,
+      () => _keepClipSource(edited.recipe),
+    ),
+  };
 
   /// A small copy of the picked part of the video, so the sticker can be
   /// edited again even if the original is deleted from the phone.
@@ -162,7 +174,7 @@ class PackViewModel extends ChangeNotifier {
 
   Future<void> _discard(EncodedSticker? encoded) async {
     if (encoded == null) return;
-    for (final file in [encoded.webp, encoded.thumbnail]) {
+    for (final file in [encoded.webp, encoded.thumbnail, ?encoded.sound]) {
       if (await file.exists()) await file.delete();
     }
   }

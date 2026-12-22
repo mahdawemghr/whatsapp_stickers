@@ -149,7 +149,6 @@
       }
     }
   },
-  "silentNote": "The sound plays here so you can find the moment. WhatsApp stickers can't play sound, so the sticker will be silent.",
   "makeSticker": "Make sticker",
   "chatPreview": "Preview in chat",
   "chatSample": "Look what I made 👇",
@@ -215,5 +214,19 @@
   "discardBody": "Your changes won't be saved.",
   "discard": "Discard",
   "keepEditing": "Keep editing",
-  "cantEditOldVideo": "This sticker was made before video stickers could be edited. Make it again from the video to edit it."
+  "cantEditOldVideo": "This sticker was made before video stickers could be edited. Make it again from the video to edit it.",
+  "stickerSound": "Sound in the sticker",
+  "stickerSoundOn": "People tap the sticker in WhatsApp to hear it. Needs WhatsApp from December 2026 or newer; older versions show it silent.",
+  "stickerSoundOff": "The sticker will be silent.",
+  "soundBadge": "Has sound",
+  "playStickerSound": "Play sound",
+  "tooBigTitle": "Too big for WhatsApp",
+  "tooBigVideo": "This sticker comes out bigger than WhatsApp's 500 KB limit for animated stickers, so WhatsApp would refuse it.",
+  "tooBigPhoto": "This sticker comes out bigger than WhatsApp's 100 KB limit for stickers, so WhatsApp would refuse it.",
+  "tooBigHowVideo": "Make smaller lowers the quality and frame rate. Or edit it again: a shorter or calmer part of the video fits more easily.",
+  "tooBigHowPhoto": "Make smaller lowers the quality. Or edit it again: zooming in on less detail fits more easily.",
+  "tooBigStillVideo": "Even at lower quality it's still too big. Edit it again and pick a shorter or calmer part of the video.",
+  "tooBigStillPhoto": "Even at lower quality it's still too big. Edit it again and zoom in on less detail.",
+  "editAgain": "Edit again",
+  "makeSmaller": "Make smaller"
 }

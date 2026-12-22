@@ -275,10 +275,6 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get silentNote =>
-      'الصوت يعمل هنا لتجد اللحظة المناسبة. ملصقات واتساب لا تشغّل الصوت، لذا سيكون الملصق صامتاً.';
-
-  @override
   String get makeSticker => 'اصنع الملصق';
 
   @override
@@ -453,4 +449,53 @@ class L10nAr extends L10n {
   @override
   String get cantEditOldVideo =>
       'صُنع هذا الملصق قبل إمكانية تعديل ملصقات الفيديو. اصنعه مجددًا من الفيديو لتتمكن من تعديله.';
+
+  @override
+  String get stickerSound => 'الصوت في الملصق';
+
+  @override
+  String get stickerSoundOn =>
+      'ينقر الآخرون على الملصق في واتساب لسماعه. يحتاج إصدار واتساب من ديسمبر 2026 أو أحدث؛ الإصدارات الأقدم تعرضه بلا صوت.';
+
+  @override
+  String get stickerSoundOff => 'سيكون الملصق بلا صوت.';
+
+  @override
+  String get soundBadge => 'فيه صوت';
+
+  @override
+  String get playStickerSound => 'تشغيل الصوت';
+
+  @override
+  String get tooBigTitle => 'الحجم كبير على واتساب';
+
+  @override
+  String get tooBigVideo =>
+      'حجم هذا الملصق أكبر من حد واتساب للملصقات المتحركة (500 كيلوبايت)، لذا سيرفضه واتساب.';
+
+  @override
+  String get tooBigPhoto =>
+      'حجم هذا الملصق أكبر من حد واتساب للملصقات (100 كيلوبايت)، لذا سيرفضه واتساب.';
+
+  @override
+  String get tooBigHowVideo =>
+      '«تصغير» يخفّض الجودة وعدد الإطارات. أو عدّله مجددًا: الجزء الأقصر أو الأهدأ من الفيديو يناسب الحد بسهولة أكبر.';
+
+  @override
+  String get tooBigHowPhoto =>
+      '«تصغير» يخفّض الجودة. أو عدّله مجددًا: التكبير على تفاصيل أقل يناسب الحد بسهولة أكبر.';
+
+  @override
+  String get tooBigStillVideo =>
+      'حتى بجودة أقل ما زال كبيرًا. عدّله مجددًا واختر جزءًا أقصر أو أهدأ من الفيديو.';
+
+  @override
+  String get tooBigStillPhoto =>
+      'حتى بجودة أقل ما زال كبيرًا. عدّله مجددًا وكبّر على تفاصيل أقل.';
+
+  @override
+  String get editAgain => 'تعديل مجددًا';
+
+  @override
+  String get makeSmaller => 'تصغير';
 }

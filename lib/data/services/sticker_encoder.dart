@@ -82,8 +82,26 @@ class StickerEncoder {
     AnimatedAttempt(8, 20),
   ];
 
+  /// Used only when the user agrees to a lower quality after a sticker
+  /// didn't fit: fewer frames and stronger compression.
+  static const smallerStillQualities = [25, 20, 15, 10, 5];
+  static const smallerAnimatedAttempts = [
+    AnimatedAttempt(8, 12),
+    AnimatedAttempt(6, 10),
+    AnimatedAttempt(6, 6),
+    AnimatedAttempt(5, 3),
+  ];
+
+  /// WhatsApp's limits for a sticker's sound.
+  static const maxSoundBytes = 256 * 1024;
+  static const maxSound = Duration(seconds: 10);
+
   /// Fits [png] (any size, may have transparency) into a 512 square.
-  Future<EncodedSticker> encodeStill(Uint8List png) async {
+  /// [smaller] trades quality for size, for a photo that didn't fit.
+  Future<EncodedSticker> encodeStill(
+    Uint8List png, {
+    bool smaller = false,
+  }) async {
     final name = _stamp();
     final source = File('${workDir.path}/$name.png');
     await workDir.create(recursive: true);
@@ -94,7 +112,7 @@ class StickerEncoder {
         output: webp,
         limit: PackRules.maxStaticBytes,
         attempts: [
-          for (final q in stillQualities)
+          for (final q in smaller ? smallerStillQualities : stillQualities)
             stillArguments(source.path, webp.path, q),
         ],
       );
@@ -193,8 +211,13 @@ class StickerEncoder {
   }
 
   /// Part of a video, framed and captioned by the user, as a looping sticker.
-  /// Picks longer than [maxClip] are sped up rather than cut.
-  Future<EncodedSticker> encodeClip(ClipEdit edit) async {
+  /// Picks longer than [maxClip] are sped up rather than cut. With
+  /// [ClipEdit.keepSound] it also gets the clip's sound, when there is one.
+  /// [smaller] trades quality for size, for a clip that didn't fit.
+  Future<EncodedSticker> encodeClip(
+    ClipEdit edit, {
+    bool smaller = false,
+  }) async {
     final name = _stamp();
     await workDir.create(recursive: true);
     File? overlay;
@@ -209,7 +232,7 @@ class StickerEncoder {
         output: webp,
         limit: PackRules.maxAnimatedBytes,
         attempts: [
-          for (final a in animatedAttempts)
+          for (final a in smaller ? smallerAnimatedAttempts : animatedAttempts)
             clipArguments(edit, webp.path, a, overlay: overlay?.path),
         ],
       );
@@ -227,7 +250,88 @@ class StickerEncoder {
       webp: webp,
       thumbnail: thumb,
       kind: StickerKind.animated,
+      sound: edit.keepSound ? await encodeSound(edit, name) : null,
     );
+  }
+
+  /// The clip's sound as WhatsApp wants it: mono Opus (or AAC in M4A if Opus
+  /// fails), at the sticker's speed, no longer than the sticker.
+  /// Null when the video has no sound or it can't be made to fit.
+  Future<File?> encodeSound(ClipEdit edit, String name) async {
+    for (final opus in [true, false]) {
+      final out = File(
+        '${workDir.path}/${name}_sound.${opus ? 'opus' : 'm4a'}',
+      );
+      final ok = await run(soundArguments(edit, out.path, opus: opus));
+      if (!ok || !await out.exists()) continue;
+      final size = await out.length();
+      if (size > 0 && size <= maxSoundBytes) return out;
+      await out.delete();
+    }
+    return null;
+  }
+
+  static List<String> soundArguments(
+    ClipEdit edit,
+    String output, {
+    required bool opus,
+  }) {
+    final speed = speedFor(edit.length);
+    final played = Duration(
+      milliseconds: (edit.length.inMilliseconds / speed).round(),
+    );
+    final length = played > maxSound ? maxSound : played;
+    return [
+      '-y',
+      '-ss',
+      _seconds(edit.start),
+      '-t',
+      _seconds(edit.length),
+      '-i',
+      edit.path,
+      '-vn',
+      '-af',
+      [
+        ..._tempo(speed),
+        // Even loudness, then no timestamp gaps (WhatsApp checks for both).
+        'loudnorm',
+        'aresample=48000:async=1:first_pts=0',
+      ].join(','),
+      '-ac',
+      '1',
+      '-t',
+      _seconds(length),
+      // This FFmpeg build has its own Opus encoder rather than libopus; it is
+      // marked experimental, hence -strict -2.
+      if (opus) ...[
+        '-c:a',
+        'opus',
+        '-strict',
+        '-2',
+        '-b:a',
+        '32k',
+      ] else ...[
+        '-c:a',
+        'aac',
+        '-b:a',
+        '64k',
+        '-use_editlist',
+        '0',
+      ],
+      output,
+    ];
+  }
+
+  /// atempo only goes up to 2x, so faster speeds are chained.
+  static List<String> _tempo(double speed) {
+    final steps = <String>[];
+    var left = speed;
+    while (left > 2.0001) {
+      steps.add('atempo=2.0');
+      left /= 2;
+    }
+    if (left > 1.0001) steps.add('atempo=${left.toStringAsFixed(4)}');
+    return steps;
   }
 
   /// How much faster a pick of [length] has to play to fit [maxClip].

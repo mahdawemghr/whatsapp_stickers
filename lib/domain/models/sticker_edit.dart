@@ -168,9 +168,13 @@ class ClipEdit {
     required this.framing,
     required this.thumbnailPng,
     this.overlayPng,
+    this.keepSound = false,
   });
 
   final String path;
+
+  /// Give the sticker the clip's sound (WhatsApp plays it on tap).
+  final bool keepSound;
   final Duration start;
 
   /// Of the source. Longer than the sticker limit means it plays faster.
@@ -223,9 +227,13 @@ class StickerRecipe {
     this.length = Duration.zero,
     this.border = true,
     this.cutout,
+    this.sound = true,
   });
 
   final bool video;
+
+  /// Videos: keep the clip's sound in the sticker.
+  final bool sound;
   final String source;
   final Framing framing;
   final Caption caption;
@@ -249,6 +257,7 @@ class StickerRecipe {
         length: length,
         border: border,
         cutout: cutout,
+        sound: sound,
       );
 
   /// File paths are stored by name only; [dir] is where they live.
@@ -260,6 +269,7 @@ class StickerRecipe {
     'startMs': start.inMilliseconds,
     'lengthMs': length.inMilliseconds,
     'border': border,
+    'sound': sound,
     if (cutout != null) 'cutout': cutout!.split('/').last,
   };
 
@@ -277,5 +287,6 @@ class StickerRecipe {
         length: Duration(milliseconds: json['lengthMs'] as int? ?? 0),
         border: json['border'] as bool? ?? true,
         cutout: json['cutout'] == null ? null : '$dir/${json['cutout']}',
+        sound: json['sound'] as bool? ?? true,
       );
 }

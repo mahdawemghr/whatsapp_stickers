@@ -187,6 +187,78 @@ void main() {
       expect(graph, contains('overlay=0:112'));
     });
 
+    test('the sound keeps the sticker speed and meets WhatsApp\'s rules', () {
+      final args = StickerEncoder.soundArguments(
+        clip(length: const Duration(seconds: 12)),
+        '/out.opus',
+        opus: true,
+      );
+      final filters = args[args.indexOf('-af') + 1];
+      // 12 s squeezed into 6 s: twice as fast, like the picture.
+      expect(filters, startsWith('atempo=2.0000,loudnorm'));
+      expect(filters, contains('aresample=48000:async=1:first_pts=0'));
+      expect(args, containsAllInOrder(['-c:a', 'opus', '-strict', '-2']));
+      expect(args[args.indexOf('-ac') + 1], '1');
+      expect(args[args.lastIndexOf('-t') + 1], '6.000');
+      expect(args, contains('-vn'));
+
+      final m4a = StickerEncoder.soundArguments(
+        clip(length: const Duration(seconds: 3)),
+        '/out.m4a',
+        opus: false,
+      );
+      expect(m4a, containsAllInOrder(['-c:a', 'aac']));
+      expect(m4a, containsAllInOrder(['-use_editlist', '0']));
+      expect(m4a[m4a.indexOf('-af') + 1], startsWith('loudnorm'));
+    });
+
+    test(
+      'a clip with sound gets a sound file; a silent one does not',
+      () async {
+        final ffmpeg = FakeFfmpeg([300 * kb, 20 * kb]);
+        final encoder = StickerEncoder(workDir: work, run: ffmpeg.call);
+        final edit = ClipEdit(
+          path: '/in.mp4',
+          start: Duration.zero,
+          length: const Duration(seconds: 3),
+          pictureSize: const Size(1080, 1920),
+          framing: const Framing(),
+          thumbnailPng: Uint8List(4),
+          keepSound: true,
+        );
+
+        final withSound = await encoder.encodeClip(edit);
+        expect(withSound.sound, isNotNull);
+        expect(withSound.sound!.path, endsWith('.opus'));
+
+        // A video without sound: FFmpeg finds no audio and fails both tries.
+        final silent = FakeFfmpeg([300 * kb, -1, -1]);
+        final quiet = await StickerEncoder(
+          workDir: work,
+          run: silent.call,
+        ).encodeClip(edit);
+        expect(quiet.sound, isNull);
+        expect(
+          silent.calls.last.last,
+          endsWith('.m4a'),
+          reason: 'AAC fallback',
+        );
+      },
+    );
+
+    test('make smaller tries lower quality and fewer frames', () async {
+      final ffmpeg = FakeFfmpeg([400 * kb]);
+      final encoder = StickerEncoder(workDir: work, run: ffmpeg.call);
+      await encoder.encodeClip(
+        clip(length: const Duration(seconds: 3)),
+        smaller: true,
+      );
+      final graph =
+          ffmpeg.calls.first[ffmpeg.calls.first.indexOf('-filter_complex') + 1];
+      expect(graph, contains('fps=8'));
+      expect(ffmpeg.calls.first, containsAllInOrder(['-q:v', '12']));
+    });
+
     test('a caption is drawn over every frame', () async {
       final ffmpeg = FakeFfmpeg([300 * kb]);
       final encoder = StickerEncoder(workDir: work, run: ffmpeg.call);
